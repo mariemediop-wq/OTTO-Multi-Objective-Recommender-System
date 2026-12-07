@@ -1,48 +1,48 @@
-# OTTO – Multi-Objective Recommender System (Kaggle)
+# OTTO – Système de Recommandation Multi-Objectifs (Kaggle)
 
 ![Graphical Abstract](graphical_abstract.png)
 
-## 📌 Project Overview
-This repository contains an end-to-end session-based recommender system developed for the **OTTO – Multi-Objective Recommender System** challenge on Kaggle. 
+## 📌 Présentation du Projet
+Ce dépôt contient un système de recommandation e-commerce basé sur les sessions utilisateurs, développé dans le cadre de la compétition **OTTO – Multi-Objective Recommender System** sur Kaggle.
 
-Given an anonymized sequence of user interactions (`clicks`, `carts`, `orders`), the objective is to predict the top-20 most relevant product IDs (`aid`) a user will interact with next for each action type.
+À partir d'une séquence anonymisée d'interactions passées (`clicks`, `carts`, `orders`), l'objectif est de prédire les **20 produits (`aid`) les plus pertinents** avec lesquels un utilisateur va interagir ensuite pour chacun de ces trois objectifs.
 
-* **Evaluation Metric:** Weighted `Recall@20`
+* **Métrique d'évaluation :** `Recall@20` pondéré
   $$\text{Score} = 0.10 \times R_{\text{clicks}} + 0.30 \times R_{\text{carts}} + 0.60 \times R_{\text{orders}}$$
 
 ---
 
-## ⚙️ Methodology & Pipeline Architecture
-To process millions of e-commerce sessions efficiently without exceeding memory limits (OOM), the pipeline follows a streaming, chunk-based architecture:
+## ⚙️ Méthodologie et Architecture du Pipeline
+Afin de traiter des millions de sessions e-commerce efficacement sans saturer la mémoire vive (RAM), le pipeline repose sur une architecture en flux par paquets (*chunking*) :
 
-1. **Exploratory Data Analysis (EDA):**
-   * Analyzed session structures on a 50,000-session sample (average of **52.42 events per session**).
-   * Identified heavy class imbalance: `clicks` represent **91.4%** of interactions, `carts` **6.9%**, and `orders` **1.7%**.
-2. **Feature & Co-Visitation Graph Learning:**
-   * Processed **600,000 training sessions** in memory-safe chunks (`chunksize=50,000`).
-   * Built an item-to-item **co-visitation dictionary** indexing **709,840 unique products** based on recent session windows, alongside global top-20 popularity counters per action type.
-3. **3-Tier Hybrid Ranking Engine:**
-   * **Tier 1 (Session History & Recency):** Prioritizes products already interacted with in the current session, weighting strong purchase intent (`orders > carts > clicks`) combined with a recency boost.
-   * **Tier 2 (Co-Visitation Neighbors):** Expands candidates using top co-visited items from the user's last 3 viewed products.
-   * **Tier 3 (Global Popularity Fallback):** Completes the recommendation list up to 20 items using global action-specific bestsellers.
-4. **Full Test Set Inference:**
-   * Applied the trained model across **100% of the test set** (`1,671,803` sessions) via streaming batch writing to generate `submission.csv` (`5,015,409` prediction rows).
+1. **Analyse Exploratoire des Données (EDA) :**
+   * Étude de la structure des sessions sur un échantillon de 50 000 visites (moyenne de **52,42 actions par session**).
+   * Mise en évidence d'un fort déséquilibre entre les actions : les clics (`clicks`) représentent **91,4 %** des événements, les ajouts au panier (`carts`) **6,9 %**, et les commandes (`orders`) **1,7 %**.
+2. **Apprentissage des Caractéristiques et Graphe de Co-visitation :**
+   * Traitement de **600 000 sessions d'entraînement** par paquets sécurisés (`chunksize=50 000`).
+   * Construction d'une **matrice de co-visitation** indexant **709 840 produits uniques** à partir des articles consultés ensemble dans une même session, combinée au calcul des top-20 produits les plus populaires par type d'action.
+3. **Moteur de Classement Hybride à 3 Niveaux :**
+   * **Niveau 1 (Historique immédiat et récence) :** Priorise les produits déjà vus dans la session en cours, en pondérant l'intention d'achat (`orders > carts > clicks`) ainsi que la récence de l'action.
+   * **Niveau 2 (Voisins par co-visitation) :** Complète les candidats avec les produits les plus fréquemment co-visités à partir des 3 derniers articles consultés.
+   * **Niveau 3 (Popularité globale) :** Complète la liste jusqu'à 20 recommandations grâce aux meilleures ventes globales de chaque catégorie.
+4. **Inférence sur l'Intégralité du Jeu de Test :**
+   * Application du modèle sur **100 % des sessions du jeu de test** (`1 671 803` sessions) par écriture en flux continu pour générer le fichier final `submission.csv` (`5 015 409` lignes de prédictions).
 
 ---
 
-## 📊 Local Cross-Validation Results
-Evaluated on a 10,000-session hold-out validation split (sessions truncated at 50% of their timeline):
+## 📊 Résultats de Validation Locale (Cross-Validation)
+Évaluation réalisée sur un ensemble de validation local de 10 000 sessions (tronquées à la moitié de leur historique) :
 
-| Target Action | Metric Weight | Local Recall@20 |
+| Objectif Cible | Poids dans la Métrique | Recall@20 Local |
 | :--- | :---: | :---: |
-| **Clicks** | 10% | `0.1724` |
-| **Carts** | 30% | `0.1838` |
-| **Orders** | 60% | `0.3969` |
-| **Overall Weighted Score** | **100%** | **`0.3105`** |
+| **Clics (`clicks`)** | 10 % | `0.1724` |
+| **Paniers (`carts`)** | 30 % | `0.1838` |
+| **Commandes (`orders`)** | 60 % | `0.3969` |
+| **Score Global Pondéré** | **100 %** | **`0.3105`** |
 
 ---
 
-## 📂 Repository Structure
-* `otto-recommender-system.ipynb` — Complete Jupyter Notebook containing EDA, chunked training, local cross-validation, full test inference, and graphical abstract generation.
-* `graphical_abstract.png` — High-resolution visual summary of the end-to-end recommendation pipeline.
-* `README.md` — Project documentation and evaluation summary.
+## 📂 Structure du Dépôt
+* `otto-recommender-system.ipynb` — Notebook Jupyter complet incluant l'exploration des données, l'entraînement par paquets, la validation locale, l'inférence sur 100 % du test et la génération du schéma récapitulatif.
+* `graphical_abstract.png` — Schéma visuel résumant l'architecture complète du pipeline de bout en bout.
+* `README.md` — Documentation du projet et synthèse des performances.
